@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R2 ESPECIAL DO GUINHO</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --accent: #e74c3c;
+            --highlight: #f1c40f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            /* Impede seleção de texto acidental */
+            user-select: none;
+        }
+
+        h1 { color: var(--primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+        }
+
+        .grid-wrapper { display: flex; justify-content: center; width: 100%; }
+
+        .grid-numeros {
+            display: grid;
+            grid-template-columns: repeat(5, 50px);
+            gap: 8px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .dezena {
+            width: 50px; height: 50px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid #ddd; border-radius: 50%;
+            cursor: pointer; font-weight: bold; transition: 0.2s;
+            background: white;
+        }
+
+        .dezena.excluida { background-color: var(--accent); color: white; border-color: var(--accent); }
+        .dezena.sorteada { background-color: var(--secondary); color: white; border-color: #1e8449; }
+
+        .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 25px; }
+
+        button {
+            padding: 12px 20px; border: none; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+
+        .btn-gerar { background: var(--secondary); color: white; }
+        .btn-limpar { background: #95a5a6; color: white; }
+        .btn-share { background: #3498db; color: white; }
+
+        #resumo-premios {
+            margin: 15px 0; padding: 15px; border-radius: 8px;
+            background: var(--primary); color: white; font-size: 1.2em;
+            display: none; transition: 0.5s;
+        }
+
+        #resultado {
+            margin-top: 20px; text-align: left; background: #fff;
+            max-height: 450px; overflow-y: auto; border: 1px solid #eee; padding: 10px;
+        }
+
+        .jogo-item {
+            font-family: 'Courier New', Courier, monospace;
+            padding: 10px; border-bottom: 1px solid #f0f0f0;
+            font-size: 15px; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .ganhador-15 {
+            background-color: #fff9c4;
+            border-left: 5px solid var(--highlight);
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(241, 196, 15, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(241, 196, 15, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(241, 196, 15, 0); }
+        }
+
+        .hit { color: var(--secondary); text-decoration: underline; font-weight: bold; }
+
+        footer { margin-top: 30px; font-size: 0.9em; color: #7f8c8d; font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false;"> <h1>R2 ESPECIAL DO GUINHO</h1>
+
+    <div class="container">
+        <p>Escolha <strong>2 dezenas</strong> para excluir:</p>
+        <div class="grid-wrapper">
+            <div class="grid-numeros" id="gridSelecao"></div>
+        </div>
+
+        <div class="btns">
+            <button class="btn-gerar" onclick="gerarJogos()">Gerar Jogos</button>
+            <button class="btn-limpar" onclick="limparTudo()">Limpar Tudo</button>
+            <button class="btn-share" onclick="compartilhar()">Compartilhar Jogos</button>
+        </div>
+
+        <div id="conferidor-area" style="display:none;">
+            <hr>
+            <h3>CONFERIDOR</h3>
+            <p>Marque as 15 dezenas do sorteio:</p>
+            <div class="grid-wrapper">
+                <div class="grid-numeros" id="gridConferidor"></div>
+            </div>
+            <div id="resumo-premios"></div>
+        </div>
+
+        <div id="resultado"></div>
+    </div>
+
+    <footer>Criado por Guinho Lotofacil</footer>
+
+    <script>
+        // --- BLOQUEIO DE CÓDIGO FONTE ---
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) return false; // F12
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false; // Ctrl+Shift+I
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false; // Ctrl+Shift+C
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; // Ctrl+Shift+J
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; // Ctrl+U
+        };
+
+        let excluidas = [];
+        let sorteados = [];
+        let jogosGerados = [];
+
+        function init() {
+            const gridS = document.getElementById('gridSelecao');
+            const gridC = document.getElementById('gridConferidor');
+            gridS.innerHTML = ''; gridC.innerHTML = '';
+
+            for (let i = 1; i <= 25; i++) {
+                let n = i.toString().padStart(2, '0');
+                
+                let d = document.createElement('div');
+                d.className = 'dezena'; d.innerText = n;
+                d.onclick = () => {
+                    if(excluidas.includes(n)) {
+                        excluidas = excluidas.filter(x => x !== n);
+                        d.classList.remove('excluida');
+                    } else if(excluidas.length < 2) {
+                        excluidas.push(n);
+                        d.classList.add('excluida');
+                    }
+                };
+                gridS.appendChild(d);
+
+                let dc = document.createElement('div');
+                dc.className = 'dezena'; dc.id = 'conf-' + n; dc.innerText = n;
+                dc.onclick = () => {
+                    if(sorteados.includes(n)) {
+                        sorteados = sorteados.filter(x => x !== n);
+                        dc.classList.remove('sorteada');
+                    } else if(sorteados.length < 15) {
+                        sorteados.push(n);
+                        dc.classList.add('sorteada');
+                    }
+                    conferir();
+                };
+                gridC.appendChild(dc);
+            }
+        }
+
+        function gerarJogos() {
+            if(excluidas.length !== 2) {
+                alert("Selecione 2 dezenas para excluir!");
+                return;
+            }
+            const base = [];
+            for(let i=1; i<=25; i++) {
+                let n = i.toString().padStart(2, '0');
+                if(!excluidas.includes(n)) base.push(n);
+            }
+            jogosGerados = [];
+            for(let i=0; i<base.length; i++) {
+                let jogo = base.filter((_, idx) => idx !== i);
+                jogosGerados.push(jogo);
+            }
+            document.getElementById('conferidor-area').style.display = 'block';
+            conferir();
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function conferir() {
+            const container = document.getElementById('resultado');
+            const resumo = document.getElementById('resumo-premios');
+            container.innerHTML = '';
+            let contador15 = 0;
+
+            jogosGerados.forEach((jogo, i) => {
+                let acertos = jogo.filter(n => sorteados.includes(n)).length;
+                if(acertos === 15) contador15++;
+
+                let div = document.createElement('div');
+                div.className = 'jogo-item' + (acertos === 15 ? ' ganhador-15' : '');
+                let numsHtml = jogo.map(n => sorteados.includes(n) ? `<span class="hit">${n}</span>` : n).join(' ');
+                div.innerHTML = `<span><strong>${(i+1).toString().padStart(2, '0')}:</strong> ${numsHtml}</span> <span>[${acertos} pts]</span>`;
+                container.appendChild(div);
+            });
+
+            if(jogosGerados.length > 0) {
+                resumo.style.display = 'block';
+                resumo.innerHTML = `⭐ <strong>BILHETES COM 15 PONTOS: ${contador15}</strong> ⭐`;
+                resumo.style.background = (contador15 > 0) ? "#d4af37" : "#2c3e50";
+            }
+        }
+
+        async function compartilhar() {
+            if(jogosGerados.length === 0) {
+                alert("Gere os jogos primeiro!");
+                return;
+            }
+            const base = [];
+            for(let i=1; i<=25; i++) {
+                let n = i.toString().padStart(2, '0');
+                if(!excluidas.includes(n)) base.push(n);
+            }
+
+            let txt = `// Modalidade........: Lotinha\n`;
+            txt += `// Números...........: 23\n`;
+            txt += `// Marcados..........: 22\n`;
+            txt += `// Garantia..........: 15\n`;
+            txt += `// Condição..........: 15\n`;
+            txt += `// Números Variáveis.: ${base.join(' ')}\n\n`;
+            jogosGerados.forEach(j => txt += j.join(' ') + '\n');
+
+            // Tenta usar a API de compartilhamento nativa
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'R2 ESPECIAL DO GUINHO', text: txt });
+                } catch (err) {
+                    copiarParaClipboard(txt);
+                }
+            } else {
+                copiarParaClipboard(txt);
+            }
+        }
+
+        function copiarParaClipboard(texto) {
+            navigator.clipboard.writeText(texto).then(() => {
+                alert("O compartilhamento nativo não está disponível neste navegador, mas os jogos foram COPIADOS com sucesso! Agora é só colar no WhatsApp.");
+            }).catch(err => {
+                alert("Erro ao copiar jogos. Tente selecionar o texto manualmente.");
+            });
+        }
+
+        function limparTudo() {
+            excluidas = []; sorteados = []; jogosGerados = [];
+            document.getElementById('conferidor-area').style.display = 'none';
+            document.getElementById('resultado').innerHTML = '';
+            init();
+        }
+
+        init();
+    </script>
+</body>
+</html>
