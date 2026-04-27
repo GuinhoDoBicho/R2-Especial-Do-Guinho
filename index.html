@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>R2 ESPECIAL DO GUINHO</title>
     <style>
-        /* Variáveis de Cores para Temas */
         :root {
             --bg-body: #f4f7f6;
             --bg-container: #ffffff;
@@ -20,7 +19,6 @@
             --jogo-border: #f0f0f0;
         }
 
-        /* Classe para Modo Escuro */
         body.dark-mode {
             --bg-body: #121212;
             --bg-container: #1e1e1e;
@@ -43,44 +41,72 @@
             padding: 20px;
             user-select: none;
             transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
         }
 
-        /* Botão de Tema */
+        /* --- TELA DE LOGIN --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: var(--bg-container);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 1.1em;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL (ESCONDIDO POR PADRÃO) --- */
+        #main-app {
+            display: none;
+            width: 100%;
+            max-width: 650px;
+            flex-direction: column;
+            align-items: center;
+        }
+
         .theme-toggle {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: var(--primary);
-            color: var(--bg-container);
-            border: none;
-            padding: 10px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.2em;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            top: 20px; right: 20px;
+            background: var(--primary); color: var(--bg-container);
+            border: none; padding: 10px; border-radius: 50%;
+            cursor: pointer; font-size: 1.2em;
         }
-
-        h1 { color: var(--primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
 
         .container {
             background: var(--bg-container);
-            padding: 20px;
-            border-radius: 12px;
+            padding: 20px; border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 650px;
-            text-align: center;
-            transition: background-color 0.3s;
+            width: 100%; text-align: center;
         }
 
         .grid-wrapper { display: flex; justify-content: center; width: 100%; }
 
         .grid-numeros {
-            display: grid;
-            grid-template-columns: repeat(5, 50px);
-            gap: 8px;
-            margin: 20px 0;
-            justify-content: center;
+            display: grid; grid-template-columns: repeat(5, 50px);
+            gap: 8px; margin: 20px 0; justify-content: center;
         }
 
         .dezena {
@@ -88,8 +114,7 @@
             display: flex; align-items: center; justify-content: center;
             border: 2px solid var(--border-color); border-radius: 50%;
             cursor: pointer; font-weight: bold; transition: 0.2s;
-            background: var(--bg-container);
-            color: var(--text-main);
+            background: var(--bg-container); color: var(--text-main);
         }
 
         .dezena.excluida { background-color: var(--accent); color: white; border-color: var(--accent); }
@@ -99,13 +124,13 @@
 
         button.action-btn {
             padding: 12px 20px; border: none; border-radius: 8px;
-            cursor: pointer; font-weight: bold; transition: 0.3s;
-            color: white;
+            cursor: pointer; font-weight: bold; transition: 0.3s; color: white;
         }
 
         .btn-gerar { background: var(--secondary); }
         .btn-limpar { background: #95a5a6; }
         .btn-share { background: #3498db; }
+        .btn-login { background: var(--secondary); width: 100%; }
 
         #resumo-premios {
             margin: 15px 0; padding: 15px; border-radius: 8px;
@@ -127,8 +152,7 @@
         .ganhador-15 {
             background-color: rgba(241, 196, 15, 0.2);
             border-left: 5px solid var(--highlight);
-            font-weight: bold;
-            animation: pulse 2s infinite;
+            font-weight: bold; animation: pulse 2s infinite;
         }
 
         @keyframes pulse {
@@ -144,36 +168,47 @@
 </head>
 <body oncontextmenu="return false;">
 
-    <button class="theme-toggle" onclick="toggleTheme()" title="Trocar Tema">🌓</button>
-
-    <h1>R2 ESPECIAL DO GUINHO</h1>
-
-    <div class="container">
-        <p>Escolha <strong>2 dezenas</strong> para excluir:</p>
-        <div class="grid-wrapper">
-            <div class="grid-numeros" id="gridSelecao"></div>
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="margin-top:0;">🔐 ACESSO RESTRITO</h2>
+            <p>R2 ESPECIAL DO GUINHO</p>
+            <input type="password" id="pass-input" placeholder="Digite a senha de acesso">
+            <button class="action-btn btn-login" onclick="validatePassword()">ENTRAR NO SISTEMA</button>
         </div>
-
-        <div class="btns">
-            <button class="action-btn btn-gerar" onclick="gerarJogos()">Gerar Jogos</button>
-            <button class="action-btn btn-limpar" onclick="limparTudo()">Limpar Tudo</button>
-            <button class="action-btn btn-share" onclick="compartilhar()">Compartilhar Jogos</button>
-        </div>
-
-        <div id="conferidor-area" style="display:none;">
-            <hr style="border: 0; border-top: 1px solid var(--border-color);">
-            <h3>CONFERIDOR</h3>
-            <p>Marque as 15 dezenas do sorteio:</p>
-            <div class="grid-wrapper">
-                <div class="grid-numeros" id="gridConferidor"></div>
-            </div>
-            <div id="resumo-premios"></div>
-        </div>
-
-        <div id="resultado"></div>
     </div>
 
-    <footer>Criado por Guinho Lotofacil</footer>
+    <div id="main-app">
+        <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+        
+        <h1>R2 ESPECIAL DO GUINHO</h1>
+
+        <div class="container">
+            <p>Escolha <strong>2 dezenas</strong> para excluir:</p>
+            <div class="grid-wrapper">
+                <div class="grid-numeros" id="gridSelecao"></div>
+            </div>
+
+            <div class="btns">
+                <button class="action-btn btn-gerar" onclick="gerarJogos()">Gerar Jogos</button>
+                <button class="action-btn btn-limpar" onclick="limparTudo()">Limpar Tudo</button>
+                <button class="action-btn btn-share" onclick="compartilhar()">Compartilhar Jogos</button>
+            </div>
+
+            <div id="conferidor-area" style="display:none;">
+                <hr style="border: 0; border-top: 1px solid var(--border-color);">
+                <h3>CONFERIDOR</h3>
+                <p>Marque as 15 dezenas do sorteio:</p>
+                <div class="grid-wrapper">
+                    <div class="grid-numeros" id="gridConferidor"></div>
+                </div>
+                <div id="resumo-premios"></div>
+            </div>
+
+            <div id="resultado"></div>
+        </div>
+
+        <footer>Criado por Guinho Lotofacil</footer>
+    </div>
 
     <script>
         // --- BLOQUEIO DE CÓDIGO FONTE ---
@@ -183,25 +218,48 @@
             }
         };
 
+        // --- LÓGICA DE ACESSO (SENHA) ---
+        const MASTER_PASS = "484646";
+
+        function checkAuth() {
+            if (localStorage.getItem('guinho_auth') === 'granted') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                init(); // Inicia o sistema
+            }
+        }
+
+        function validatePassword() {
+            const input = document.getElementById('pass-input').value;
+            if (input === MASTER_PASS) {
+                localStorage.setItem('guinho_auth', 'granted');
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                init();
+            } else {
+                alert("Senha incorreta! Entre em contato com Guinho.");
+                document.getElementById('pass-input').value = "";
+            }
+        }
+
+        // Permitir dar Enter no campo de senha
+        document.getElementById('pass-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') validatePassword();
+        });
+
+        // --- LÓGICA DO SISTEMA ---
         let excluidas = [];
         let sorteados = [];
         let jogosGerados = [];
 
-        // --- LÓGICA DE TEMA ---
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
-            const isDark = document.body.classList.contains('dark-mode');
-            localStorage.setItem('guinho-theme', isDark ? 'dark' : 'light');
-        }
-
-        function loadTheme() {
-            if (localStorage.getItem('guinho-theme') === 'dark') {
-                document.body.classList.add('dark-mode');
-            }
+            localStorage.setItem('guinho-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
         }
 
         function init() {
-            loadTheme();
+            if (localStorage.getItem('guinho-theme') === 'dark') document.body.classList.add('dark-mode');
+            
             const gridS = document.getElementById('gridSelecao');
             const gridC = document.getElementById('gridConferidor');
             gridS.innerHTML = ''; gridC.innerHTML = '';
@@ -209,7 +267,6 @@
             for (let i = 1; i <= 25; i++) {
                 let n = i.toString().padStart(2, '0');
                 
-                // Exclusão
                 let d = document.createElement('div');
                 d.className = 'dezena'; d.innerText = n;
                 d.onclick = () => {
@@ -223,7 +280,6 @@
                 };
                 gridS.appendChild(d);
 
-                // Conferidor
                 let dc = document.createElement('div');
                 dc.className = 'dezena'; dc.id = 'conf-' + n; dc.innerText = n;
                 dc.onclick = () => {
@@ -266,7 +322,6 @@
             jogosGerados.forEach((jogo, i) => {
                 let acertos = jogo.filter(n => sorteados.includes(n)).length;
                 if(acertos === 15) contador15++;
-
                 let div = document.createElement('div');
                 div.className = 'jogo-item' + (acertos === 15 ? ' ganhador-15' : '');
                 let numsHtml = jogo.map(n => sorteados.includes(n) ? `<span class="hit">${n}</span>` : n).join(' ');
@@ -290,7 +345,6 @@
             }
             let txt = `// Modalidade........: Lotinha\n// Números...........: 23\n// Marcados..........: 22\n// Garantia..........: 15\n// Condição..........: 15\n// Números Variáveis.: ${base.join(' ')}\n\n`;
             jogosGerados.forEach(j => txt += j.join(' ') + '\n');
-
             if (navigator.share) {
                 try { await navigator.share({ title: 'R2 ESPECIAL DO GUINHO', text: txt }); } 
                 catch (err) { copiarParaClipboard(txt); }
@@ -298,7 +352,7 @@
         }
 
         function copiarParaClipboard(t) {
-            navigator.clipboard.writeText(t).then(() => alert("Jogos COPIADOS! Agora cole no WhatsApp."));
+            navigator.clipboard.writeText(t).then(() => alert("Jogos COPIADOS!"));
         }
 
         function limparTudo() {
@@ -308,7 +362,8 @@
             init();
         }
 
-        init();
+        // Iniciar Verificação de Auth ao carregar
+        checkAuth();
     </script>
 </body>
 </html>
